@@ -35,3 +35,18 @@ class Sentinel:
         """Return dict(label, score) where score is the probability of 'suspicious'."""
         score = float(self.model.predict_proba([command])[0][1])
         return {"label": "suspicious" if score >= 0.5 else "likely benign", "score": score}
+
+
+# Analyst personas condensed from Annalyse's security-persona-toolkit (defensive only).
+PERSONAS = {
+    "Threat Hunter": ("Work like a senior threat hunter: state a testable hypothesis mapped to a MITRE ATT&CK "
+                      "technique, say what evidence would confirm or refute it, prefer high-fidelity signals "
+                      "(process lineage, rare command lines), and suggest one commented SPL or KQL query. "
+                      "End with: Summary · Findings (confidence, ATT&CK ID) · Gaps · Next actions."),
+    "Incident Responder": ("Work like a calm incident responder following NIST SP 800-61: scope first, preserve "
+                           "evidence before changes, recommend proportional containment (never claim it was done), "
+                           "label findings confirmed / likely / unknown. End with: Summary · IOC table · "
+                           "Next actions (owner + priority)."),
+    "SOC Analyst (plain language)": ("Explain for a new SOC analyst in plain language: what the command does, "
+                                     "whether the verdict seems right, and what to check next."),
+}
