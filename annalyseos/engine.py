@@ -6,6 +6,7 @@ message
   -> Keystone retrieval (Module 14 RAG demo + MAIN LLM Wiki) / Sentinel classifier (PowerShell triage)
   -> local model through LangChain (MAIN Lab 1) or the offline demo backend
   -> SQLite memory for checkpoints, resume briefings and the wins log (IST 1513)
+  -> Supervisor audit log (IST 2911 governance)
 """
 from .guard import privacy_check
 from .memory import Memory, normalize
@@ -13,7 +14,8 @@ from .modules import MODULES, system_prompt
 from .profile import KNOWLEDGE
 from .retrieval import Retriever
 from .router import route, train_router
-from .sentinel import Sentinel
+from .sentinel import PERSONAS, Sentinel
+from .supervisor import Supervisor
 
 AUTO = "Auto (smart routing)"
 RESUME_PROMPT = ("We are resuming after a break. In 3 short bullets: recap where we left off, name one "
@@ -27,6 +29,7 @@ class AnnalyseOS:
         self.retriever = Retriever()
         self.sentinel = Sentinel()
         self.memory = Memory(db_path)
+        self.supervisor = Supervisor(self.memory.conn)
 
     def _system(self, module, message):
         system = system_prompt(module, KNOWLEDGE)
@@ -36,21 +39,26 @@ class AnnalyseOS:
             system += f"\n\nRETRIEVED FACTS:\n{facts}"
         return system
 
-    def chat(self, message, history=None, module=AUTO):
+    def chat(self, message, history=None, module=AUTO, persona="SOC Analyst (plain language)"):
         history = normalize(history)
         blocked = privacy_check(message)
         if blocked:
+            self.supervisor.record(module, blocked=True, chars=len(message))
             return blocked
-        prefix = ""
+        prefix, routed, conf = "", False, None
         if module == AUTO or module not in MODULES:
             module, conf = route(self.router, message)
+            routed = True
             prefix = f"*[Routed to {MODULES[module]['emoji']} {module} · confidence {conf:.0%}]*\n\n"
+        system = self._system(module, message)
         if module == "Sentinel":
             verdict = self.sentinel.triage(message)
             prefix += (f"**Classifier verdict:** {verdict['label']} "
-                       f"(suspicious score {verdict['score']:.2f})\n\n")
+                       f"(suspicious score {verdict['score']:.2f}) · persona: {persona}\n\n")
+            system += "\n\nANALYST PERSONA: " + PERSONAS.get(persona, "")
             message = f"Command line: {message}\nVerdict: {verdict}"
-        return prefix + self.llm.complete(self._system(module, message), history, message)
+        self.supervisor.record(module, routed=routed, confidence=conf, chars=len(message))
+        return prefix + self.llm.complete(system, history, message)
 
     # ---- continuity ----
     def save(self, history, module, note=""):
