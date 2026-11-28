@@ -81,3 +81,37 @@ def test_checkpoint_resume_and_wins(aos):
 def test_app_builds(aos):
     from annalyseos.app import build_app
     assert build_app(aos) is not None
+
+
+def test_catchup_planner_sorts():
+    from annalyseos.catchup import format_plan, parse
+    items = parse("SQL | Lab 3-1 | submitted\nSQL | Test 2 | closed, ask to reopen\nSAS | Practice 3 | zero\n"
+                  "CodePath | Unit 9 | locked, no late")
+    assert [i["bucket"] for i in items] == ["Done", "Ask instructor", "Do now", "Closed, learn anyway"]
+    assert "1 of 2" in format_plan("SQL | Lab 3-1 | submitted\nSAS | Practice 3 | zero")
+
+
+def test_docaudit_notebook(tmp_path):
+    import json
+    from annalyseos.docaudit import audit
+    nb = {"cells": [{"cell_type": "code", "source": "x = None  # TODO", "execution_count": None, "outputs": []},
+                    {"cell_type": "markdown", "source": "**My answer:** write your answer here"}]}
+    p = tmp_path / "n.ipynb"; p.write_text(json.dumps(nb))
+    r = audit(p)
+    assert not r["ready"] and r["todos_left"] == [0] and r["written_left"] == [1]
+    nb = {"cells": [{"cell_type": "code", "source": "print(1)", "execution_count": 1,
+                     "outputs": [{"output_type": "stream", "text": "Step 1 checks passed"}]}]}
+    p.write_text(json.dumps(nb))
+    assert audit(p)["ready"]
+
+
+def test_supervisor_audit_log(aos):
+    aos.chat("I fell behind after being sick")
+    aos.chat("my password: hunter2")
+    rows = aos.supervisor.recent()
+    assert len(rows) == 2 and rows[0][4] == 1   # newest is the blocked one
+    assert "blocked by Privacy Guard: **1**" in aos.supervisor.weekly_report()
+
+
+def test_sentinel_persona(aos):
+    assert "Threat Hunter" in aos.chat("Get-Process", [], "Sentinel", "Threat Hunter")
