@@ -8,6 +8,8 @@ AnnalyseOS is a local, private AI assistant that helps a community-college stude
 
 ---
 
+Mr. Francis encouraged our class to use all of our course notebooks and experiment with them to expand our knowledge. AnnalyseOS is my answer: each feature comes from a notebook, lab or project I built.
+
 ## Why
 
 Students who miss time to illness, work or family usually aren't short on ability. They lose **context**: where they left off, what still counts, who to ask. AnnalyseOS is built around four principles:
@@ -26,10 +28,18 @@ Students who miss time to illness, work or family usually aren't short on abilit
 | 🧱 **Keystone** | Portfolio Q&A, **grounded in retrieved facts** (refuses when nothing matches) |
 | 📨 **Relay** | Turns rough notes into a respectful email or status update |
 | ⚔️ **ThreadLine** | Debate partner that argues the other side |
-| 🛡️ **Sentinel** | PowerShell command-line triage with a trained classifier + plain-language explanation |
+| 🛡️ **Sentinel** | PowerShell command-line triage with a trained classifier, explained by an analyst persona (Threat Hunter, Incident Responder, SOC Analyst) |
 | 🤖 **Auto** | Smart Router picks the module for you and shows its confidence |
 
-Plus the **🏆 Wins dashboard** (SQLite + chart) and the **🧪 Excuse Machine lab** (my n-gram language model, used as a comparison bot).
+Plus five tools around the chat:
+
+| Tab | Job |
+|---|---|
+| 🔁 **Catch-up planner** | Paste `Course \| Item \| Status` lines; sorts into Done / Do now / Ask instructor / Closed, learn anyway, and schedules the open work |
+| ✅ **DocAudit** | Upload a notebook or Word file: unrun cells, errors, TODO blanks, unwritten answers, author and file name → READY TO SUBMIT or a fix list |
+| 🏆 **Wins** | Logs finished work in SQL and charts it by course |
+| 🧑‍💼 **Supervisor** | Audit log of every request (without message text), weekly report for a supervisor, controls map |
+| 🧪 **Excuse Machine lab** | My n-gram language model, used as a comparison bot for limit tests |
 
 ## Combined from prior projects
 
@@ -40,7 +50,11 @@ Plus the **🏆 Wins dashboard** (SQLite + chart) and the **🧪 Excuse Machine 
 | Grounded retrieval with "I don't know" threshold | IST 2563 Module 14 Demo 5 (TF-IDF RAG) + MAIN LLM Wiki / RAG labs | `retrieval.py` |
 | Smart Router (TF-IDF + logistic regression, cross-validated) | IST 2563 Module 13: NLP text classification | `router.py` |
 | Excuse Machine n-gram language model | IST 2563 Module 14: my Part B build | `excuse_machine.py` |
-| Sentinel classifier (char 2–5-gram TF-IDF + balanced LR) | My [llm-powershell-triage](https://github.com/awitt1986/llm-powershell-triage) research project | `sentinel.py` |
+| Sentinel classifier (char 2–5-gram TF-IDF + balanced LR) | My llm-powershell-triage research project | `sentinel.py` |
+| Sentinel analyst personas | My security-persona-toolkit (Threat Hunter, Incident Responder) | `sentinel.py` |
+| DocAudit submission checker | My office-notebook-toolkit (`nb-check`, MyLab naming) | `docaudit.py` |
+| Supervisor audit log + controls map | IST 2911 Supervised Work Experience: NVIDIA NemoClaw governance evaluation | `supervisor.py` |
+| Catch-up planner | The recovery workflow I used this semester (zeros → do now / ask / closed) | `catchup.py` |
 | Checkpoints + wins log in SQL tables | IST 1513 SQL Programming | `memory.py` |
 | Wins-by-course chart | IST 2734 Data Visualization | `insights.py` |
 | Landing page (HTML/CSS/JS, dark mode, reduced motion) | CodePath WEB101 Event Website | `docs/index.html` |
@@ -55,12 +69,14 @@ message ─► Privacy Guard ──blocked──► warning (never reaches the m
         module = Auto? ──yes──► Smart Router (TF-IDF + LR) ─► module + confidence
               │
               ├─ Keystone ─► Retriever (TF-IDF cosine, threshold) ─► retrieved facts
-              ├─ Sentinel ─► char n-gram classifier ─► verdict + score
+              ├─ Sentinel ─► char n-gram classifier + analyst persona ─► verdict + score
               ▼
      system prompt (ground rules + module + facts) ─► Ollama llama3.2:3b via LangChain
               │                                         (or offline demo backend)
               ▼
      reply ─► Gradio UI ─► Save / Resume ─► SQLite (checkpoints, wins) ─► chart
+
+ every request (allowed or blocked) ─► Supervisor audit log (no message text) ─► weekly report
 ```
 
 ## Measured results
@@ -71,13 +87,13 @@ message ─► Privacy Guard ──blocked──► warning (never reaches the m
 | Router on the five demo prompts | 5 / 5 correct |
 | Excuse Machine copy rate, 300 samples at T = 1 | 1-word context: **0%** · 2-word context: **12%** (more context → more copying) |
 | Retrieval refusal | "Who won the football game last night?" → no facts → "I don't have that information" |
-| Test suite | 17 tests passing (`pytest`) |
+| Test suite | 21 tests passing (`pytest`) |
 
 The Sentinel training file in `data/` uses **placeholder** rows for the suspicious class, same as the original research repo. Swap in a published research corpus for real detection results.
 
 ## Run it
 
-**Colab (GPU, full AI):** open `notebooks/AnnalyseOS_Colab.ipynb`, choose *Runtime → Change runtime type → T4 GPU*, then *Run all*. Open the public link it prints.
+**Colab (GPU, full AI):** open the [self-contained notebook](https://colab.research.google.com/drive/1pDwS252EdNvnSjHQNidqawn9wNeUpUgN), choose *Runtime → Change runtime type → T4 GPU*, then *Run all*, and open the gradio.live link it prints. All code is inside the notebook, so no GitHub access is needed. `notebooks/AnnalyseOS_Colab.ipynb` in this repo is a lighter launcher that clones the repo (works when the repo is public).
 
 **Locally:**
 
