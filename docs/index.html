@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnnalyseOS · Continuity for MGCCC students</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --ink:#e6edf7; --muted:#9fb0c8; --accent:#22d3ee; }
+  body.light { --bg:#f6f8fc; --card:#fff; --ink:#0b1220; --muted:#4a5a75; --accent:#0e7490; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header, section { max-width:960px; margin:auto; padding:2.5rem 1.25rem; }
+  h1 { font-size:clamp(2rem,6vw,3.2rem); margin:.2rem 0; }
+  .tag { color:var(--accent); font-weight:600; }
+  .muted { color:var(--muted); }
+  .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .card { background:var(--card); border-radius:14px; padding:1.1rem; border:1px solid #ffffff14; }
+  .card h3 { margin:.2rem 0 .4rem; }
+  .btn { display:inline-block; padding:.7rem 1.1rem; border-radius:10px; background:var(--accent); color:#00141a; text-decoration:none; font-weight:700; margin:.3rem .4rem .3rem 0; border:0; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--muted); }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:.5rem; border-bottom:1px solid #ffffff1a; vertical-align:top; }
+  .reveal { opacity:0; transform:translateY(16px); transition:all .6s ease; }
+  .reveal.show { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } }
+  #theme { position:fixed; top:1rem; right:1rem; }
+  footer { text-align:center; padding:2rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<button id="theme" class="btn ghost" aria-label="Toggle light and dark mode">🌓</button>
+<header>
+  <p class="tag">MGCCC · AI &amp; Data Technology · Cybersecurity minor</p>
+  <h1>🎓 AnnalyseOS</h1>
+  <p style="font-size:1.25rem">Continuity for MGCCC students: pick up where you left off.</p>
+  <p class="muted">A private, local AI assistant that combines my coursework builds (machine learning, SQL, data visualization, LLM labs, security research and web development) into one working system.</p>
+  <a class="btn" href="https://github.com/awitt1986/annalyseos-mgccc">View the code</a>
+  <a class="btn ghost" href="https://github.com/awitt1986/annalyseos-mgccc/blob/main/notebooks/AnnalyseOS_Colab.ipynb">Run in Colab</a>
+</header>
+<section class="reveal">
+  <h2>Six modules plus a Smart Router</h2>
+  <div class="grid">
+    <div class="card"><h3>🔁 Continuum</h3><p class="muted">Catch-up coach that sorts overdue work and builds a day-by-day plan.</p></div>
+    <div class="card"><h3>🧭 Waypoint</h3><p class="muted">Connects courses to skills, careers, certifications and transfer.</p></div>
+    <div class="card"><h3>🧱 Keystone</h3><p class="muted">Portfolio Q&amp;A grounded in retrieved facts. Says "I don't know" when nothing matches.</p></div>
+    <div class="card"><h3>📨 Relay</h3><p class="muted">Turns rough notes into clear, respectful emails.</p></div>
+    <div class="card"><h3>⚔️ ThreadLine</h3><p class="muted">Debate partner that argues the other side.</p></div>
+    <div class="card"><h3>🛡️ Sentinel</h3><p class="muted">PowerShell triage with a trained classifier. Reads commands, never runs them.</p></div>
+  </div>
+</section>
+<section class="reveal">
+  <h2>Built from what I learned</h2>
+  <table>
+    <tr><th>Feature</th><th>From</th></tr>
+    <tr><td>Local LLM + chat UI</td><td>IST 2911 MAIN Lab 1 (LangChain, Ollama, Gradio)</td></tr>
+    <tr><td>Privacy Guard</td><td>MAIN Lab 2 (Guardrails)</td></tr>
+    <tr><td>Grounded retrieval</td><td>IST 2563 Module 14 RAG demo + MAIN LLM Wiki</td></tr>
+    <tr><td>Smart Router (72% CV)</td><td>IST 2563 Module 13 text classification</td></tr>
+    <tr><td>Excuse Machine LM</td><td>IST 2563 Module 14 (my build)</td></tr>
+    <tr><td>Sentinel classifier</td><td>My llm-powershell-triage research</td></tr>
+    <tr><td>Checkpoints &amp; wins log</td><td>IST 1513 SQL</td></tr>
+    <tr><td>Progress chart</td><td>IST 2734 Data Visualization</td></tr>
+    <tr><td>This page</td><td>CodePath WEB101</td></tr>
+  </table>
+</section>
+<footer>Built by Annalyse Crane with Claude (Anthropic) as AI build partner · MIT License</footer>
+<script>
+  const body = document.body, btn = document.getElementById('theme');
+  try { if (localStorage.getItem('aos-theme') === 'light') body.classList.add('light'); } catch (e) {}
+  btn.addEventListener('click', () => {
+    body.classList.toggle('light');
+    try { localStorage.setItem('aos-theme', body.classList.contains('light') ? 'light' : 'dark'); } catch (e) {}
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('show')), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
