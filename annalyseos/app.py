@@ -1,8 +1,12 @@
-"""Gradio web app: chat + continuity + wins dashboard + Sentinel + Excuse Machine lab."""
+"""Gradio web app: chat, catch-up planner, DocAudit, wins, Sentinel, Supervisor, Excuse Machine lab."""
 import gradio as gr
 
 from .engine import AUTO, AnnalyseOS
+from .catchup import format_plan
+from .docaudit import audit, format_report
 from .excuse_machine import ExcuseMachine
+from .sentinel import PERSONAS
+from .supervisor import controls_markdown
 from .insights import wins_chart
 from .modules import DEBATE_STARTER, MODULES
 from .profile import APP_NAME, CREDIT, TAGLINE
@@ -57,6 +61,29 @@ def build_app(os_: AnnalyseOS):
             resume_btn.click(do_resume, None, [chat, status])
             clear_btn.click(lambda: ([], ""), None, [chat, status])
 
+        with gr.Tab("🔁 Catch-up planner"):
+            gr.Markdown("One item per line: `Course | Item | Status note`. Sorts into **Done / Do now / "
+                        "Ask instructor / Closed, learn anyway** and spreads the open work over the days left.")
+            items = gr.Textbox(lines=8, label="Your list", value=(
+                "IST 1513 SQL | Lab 3-1 queries | submitted for manual grading\n"
+                "IST 1513 SQL | Proctored Test 2 | closed, ask to reopen\n"
+                "IST 1744 SAS | Lesson 3 Practice | zero, still open\n"
+                "IST 2734 Data Viz | Tableau Part 2 | missing\n"
+                "CSC 1123 | Access 1B | due, not started\n"
+                "IST 2563 ML | Module 2 notebook | regraded to 100\n"
+                "CodePath | Unit 9 Activity | locked, no late"))
+            days = gr.Slider(1, 14, value=5, step=1, label="Days to plan")
+            plan_out = gr.Markdown()
+            gr.Button("Build my plan").click(format_plan, [items, days], plan_out)
+
+        with gr.Tab("✅ DocAudit"):
+            gr.Markdown("Upload a notebook (.ipynb) or Word file (.docx) before you submit it. From my "
+                        "office-notebook-toolkit: checks unrun cells, errors, TODO blanks, unwritten answers, "
+                        "author and file name.")
+            f = gr.File(label="File to check", file_types=[".ipynb", ".docx"])
+            audit_out = gr.Markdown()
+            f.change(lambda x: format_report(audit(x if isinstance(x, str) else x.name)) if x else "", f, audit_out)
+
         with gr.Tab("🏆 Wins"):
             gr.Markdown("Recognition over punishment: log every finished item, even late ones.")
             with gr.Row():
@@ -77,8 +104,19 @@ def build_app(os_: AnnalyseOS):
             gr.Markdown("Paste a PowerShell command line. It is **only read, never run**. "
                         "Classifier: char 2–5-gram TF-IDF + logistic regression (from llm-powershell-triage).")
             cmd = gr.Textbox(label="Command line", value="Get-Service -Name Spooler")
+            persona = gr.Radio(list(PERSONAS), value="SOC Analyst (plain language)",
+                               label="Analyst persona (from my security-persona-toolkit)")
             out = gr.Markdown()
-            gr.Button("Triage").click(lambda c: os_.chat(c, [], "Sentinel"), cmd, out)
+            gr.Button("Triage").click(lambda c, p: os_.chat(c, [], "Sentinel", p), [cmd, persona], out)
+
+        with gr.Tab("🧑‍💼 Supervisor"):
+            gr.Markdown("Governance from my IST 2911 NemoClaw evaluation, applied to AnnalyseOS itself. "
+                        "Every request is logged **without the message text**.\n\n" + controls_markdown())
+            report = gr.Markdown()
+            audit_table = gr.Dataframe(headers=["When", "Module", "Auto-routed", "Confidence", "Blocked"])
+            gr.Button("Generate weekly log").click(
+                lambda: (os_.supervisor.weekly_report(os_.memory.wins()), os_.supervisor.recent()),
+                None, [report, audit_table])
 
         with gr.Tab("🧪 Excuse Machine lab"):
             gr.Markdown("Annalyse's n-gram language model from IST 2563 Module 14. Compare it with the real "
