@@ -1,0 +1,21 @@
+id,command,label,source
+toy0,Get-Service -Name Spooler,0,toy-benign
+toy1,Get-ChildItem C:\Logs -Filter *.log,0,toy-benign
+toy2,Get-Process | Sort-Object CPU -Descending,0,toy-benign
+toy3,Test-NetConnection fileserver -Port 445,0,toy-benign
+toy4,Get-EventLog -LogName System -Newest 50,0,toy-benign
+toy5,Get-ItemProperty HKLM:\Software\Vendor\App,0,toy-benign
+toy6,Restart-Service -Name W32Time,0,toy-benign
+toy7,Get-Volume,0,toy-benign
+toy8,Get-HotFix | Select-Object -First 10,0,toy-benign
+toy9,Get-LocalUser,0,toy-benign
+toy10,PLACEHOLDER_SUSPICIOUS_0 ZZZZZZZZZZZZ,1,toy-placeholder
+toy11,PLACEHOLDER_SUSPICIOUS_1 ZZZZZZZZZZZZ,1,toy-placeholder
+toy12,PLACEHOLDER_SUSPICIOUS_2 ZZZZZZZZZZZZ,1,toy-placeholder
+toy13,PLACEHOLDER_SUSPICIOUS_3 ZZZZZZZZZZZZ,1,toy-placeholder
+toy14,PLACEHOLDER_SUSPICIOUS_4 ZZZZZZZZZZZZ,1,toy-placeholder
+toy15,PLACEHOLDER_SUSPICIOUS_5 ZZZZZZZZZZZZ,1,toy-placeholder
+toy16,PLACEHOLDER_SUSPICIOUS_6 ZZZZZZZZZZZZ,1,toy-placeholder
+toy17,PLACEHOLDER_SUSPICIOUS_7 ZZZZZZZZZZZZ,1,toy-placeholder
+toy18,PLACEHOLDER_SUSPICIOUS_8 ZZZZZZZZZZZZ,1,toy-placeholder
+toy19,PLACEHOLDER_SUSPICIOUS_9 ZZZZZZZZZZZZ,1,toy-placeholder
