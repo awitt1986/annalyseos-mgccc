@@ -19,10 +19,11 @@ KNOWLEDGE_CHUNKS = [
     "IST 2563 Intro to Machine Learning: scikit-learn notebooks on classification, regression, hyperparameter search, SVMs, clustering, PCA, anomaly detection, Q-learning tic-tac-toe, neural networks, a CNN clothing classifier, NLP text classification, and a tiny language model called the Excuse Machine.",
     "IST 2563 also included AWS Academy machine learning labs and the IBM Machine Learning with Python course on Coursera.",
     "IST 1513 SQL Programming: MySQL queries on the KimTay and StayWell databases plus Oracle labs.",
-    "IST 1744 SAS Programming: SAS I and SAS II, preparing for the SAS A00-215 Programming Fundamentals certification.",
+    "IST 1744 SAS Programming: SAS I and SAS II.",
+    "Annalyse passed the SAS 9.4 Programming Fundamentals (A00-215) certification exam in November 2026.",
     "IST 2734 Data Visualization: Tableau dashboards and SAS Visual Analytics.",
     "CSC 1123 Computer Applications: Word, Excel, Access, PowerPoint and integrated Office projects.",
-    "IST 2911 Supervised Work Experience with MAIN: AI lab notebooks including a LangChain chat app with Ollama and Gradio, NeMo Guardrails, an LLM Wiki, and a retrieval-augmented generation (RAG) build.",
+    "IST 2911 Supervised Work Experience with MAIN: AI lab notebooks including a LangChain chat app with Ollama and Gradio, NeMo Guardrails, an LLM Wiki, and a vector-database retrieval-augmented generation (RAG) lab comparing five vector databases.",
     # Credentials
     "Annalyse holds Microsoft AZ-900 Azure Fundamentals and AI-900 AI Fundamentals certifications.",
     "Annalyse earned the AWS Academy Graduate Machine Learning Foundations badge.",

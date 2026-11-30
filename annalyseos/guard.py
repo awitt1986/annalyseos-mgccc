@@ -6,9 +6,10 @@ the Cybersecurity minor.
 import re
 
 SENSITIVE_PATTERNS = {
-    "a Social Security number": r"\b\d{3}-\d{2}-\d{4}\b",
+    "a Social Security number": r"\b\d{3}[- ]?\d{2}[- ]?\d{4}\b",
+    "a student ID number": r"\b[Mm]\d{8}\b",
     "a payment card number": r"\b(?:\d[ -]?){13,16}\b",
-    "a password": r"(?i)\b(password|passcode|pwd)\s*[:=]\s*\S+",
+    "a password": r"(?i)\b(password|passcode|passwd|pwd|pw|pin)\b\s*(?:is|was|[:=])\s*\S+",
     "an API key or token": r"\b(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b",
 }
 
