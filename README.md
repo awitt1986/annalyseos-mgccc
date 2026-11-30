@@ -87,9 +87,25 @@ message ─► Privacy Guard ──blocked──► warning (never reaches the m
 | Router on the five demo prompts | 5 / 5 correct |
 | Excuse Machine copy rate, 300 samples at T = 1 | 1-word context: **0%** · 2-word context: **12%** (more context → more copying) |
 | Retrieval refusal | "Who won the football game last night?" → no facts → "I don't have that information" |
+| Privacy Guard | "my password: hunter2" → blocked and logged, never sent to the model |
+| Limit test: letter count | "How many r's are in 'strawberry raspberry'?" → Llama 3.2 answered **4** (correct: **6**). Models read tokens, not letters, so exact tasks belong in code |
+| Limit test: fake book | Asked to summarize a novel that doesn't exist → Llama 3.2 said it wasn't aware of it and that it may not exist (no invented summary) |
 | Test suite | 21 tests passing (`pytest`) |
 
 The Sentinel training file in `data/` uses **placeholder** rows for the suspicious class, same as the original research repo. Swap in a published research corpus for real detection results.
+
+## Governance: my supervised-work research applied to my own tool
+
+In IST 2911 I mapped an AI agent's controls to governance concepts. AnnalyseOS applies the same map to itself:
+
+| Control | Governance concept | How AnnalyseOS applies it |
+|---|---|---|
+| Local model (Ollama) | Data-flow / third-party risk | Prompts stay on the machine running the notebook |
+| Privacy Guard | Data minimization | Sensitive data is blocked before the model |
+| No tools that act | Least privilege | It can only write text; it can't send email, submit work or run commands |
+| A person sends every message | Human-in-the-loop | Relay drafts; the user reviews and sends |
+| Audit log without message text | Accountability + privacy | Records what happened and when, not what was said |
+| Router confidence shown | Explainability | Every auto-routed answer shows its module and confidence |
 
 ## Run it
 
@@ -108,9 +124,38 @@ python -m annalyseos --cli                # terminal chat
 ## Limitations and next steps
 
 - A 3B local model is fast and private but can still make mistakes. Keystone and the guard reduce this; they don't remove it.
-- The router has only 60 examples. More labeled examples would improve it.
+- Waypoint isn't grounded yet: in testing it listed a certification name that doesn't exist. Next step: ground Waypoint in an approved certification list, the same way Keystone answers only from retrieved facts.
+- The router has only 60 examples. More labeled examples would improve it; low-confidence messages fall back to Continuum.
 - The privacy guard uses patterns, not a full PII detector.
 - Roadmap: Canvas/Outlook connectors for automatic catch-up lists, voice input, and a full MGCCC catalog RAG index.
+
+## Skills this project demonstrates
+
+| Area | Evidence in this repo |
+|---|---|
+| Applied generative AI | Local LLM (Llama 3.2 3B via Ollama), LangChain prompt pipelines, six system-prompt modules, Gradio app |
+| Machine learning | TF-IDF + logistic regression router with 5-fold cross-validation; n-gram language model; character n-gram classifier |
+| Retrieval and grounding | TF-IDF retrieval with an "I don't know" threshold (RAG principles from the MAIN labs) |
+| AI safety and governance | Privacy Guard, least-privilege design, human-in-the-loop, audit log without message text, controls map |
+| Security | Defensive PowerShell triage with analyst personas; sensitive-data blocking |
+| Data | SQLite tables for checkpoints, wins and audit (SQL), wins-by-course chart (data visualization) |
+| Engineering habits | 21 automated tests in CI, offline mode, measured results instead of claims, documented limitations |
+| Communication | Plain-language docs, honest status reporting, AI-assistance disclosure |
+
+**Credentials behind it:** Microsoft AZ-900 and AI-900, AWS Academy ML Foundations, IBM Machine Learning with Python (Coursera), SAS 9.4 Programming Fundamentals (A00-215), AI Cyber Defense Ops (Just Hacking Training). In progress: Google Cybersecurity Professional Certificate (WiCyS cohort), Cisco CCNA pathway, Microsoft AI engineer learning path.
+
+## Growth plan: what I want to learn next
+
+Each limitation above is my next lesson, and these are the areas where mentoring and training would help me grow the most:
+
+1. **Production RAG:** move from TF-IDF to embeddings and a vector store, then build the MGCCC catalog index the right way, with evaluation.
+2. **Evaluating LLMs:** build a repeatable test set for hallucination, refusals and routing, and track the scores over time instead of spot checks.
+3. **Guardrails at scale:** replace pattern matching with a real PII detector and policy-based guardrails (building on MAIN Lab 2 and NeMo Guardrails).
+4. **Grounded guidance:** ground Waypoint in approved course and certification data so it can't invent names.
+5. **Deployment and cloud:** deploy securely on Azure or AWS with managed AI services, building on AZ-900, AI-900 and AWS ML Foundations.
+6. **Security ML on real data:** retrain Sentinel on a published, licensed PowerShell dataset and report honest detection metrics.
+
+I'm looking for mentorship, training and project work in **generative AI, AI governance and AI security**, especially building and testing local assistants, guardrails and evaluation for real users. If you'd like to collaborate or give feedback, I'd welcome it.
 
 ## Ethics
 
