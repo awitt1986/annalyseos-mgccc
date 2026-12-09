@@ -1,0 +1,12 @@
+pytest
+pydantic
+fastapi
+sqlalchemy
+openpyxl
+python-docx
+python-pptx
+pymupdf
+nbformat
+nbclient
+pandas
+scikit-learn
