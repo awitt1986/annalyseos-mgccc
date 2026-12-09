@@ -60,6 +60,19 @@ Plus five tools around the chat:
 | Landing page (HTML/CSS/JS, dark mode, reduced motion) | CodePath WEB101 Event Website | `docs/index.html` |
 | Security-first design, defensive-only Sentinel | Cybersecurity minor, AI Cyber Defense Ops, Google Cybersecurity cert (in progress) | throughout |
 
+## Submission safety components
+
+Two independent, fully tested components from my AnnalyseOS build kit. They answer a question I kept running into this semester: *is the file I'm about to submit really the one I finished and checked?*
+
+| Component | What it does | File |
+|---|---|---|
+| **Assignment Digital Twin** | Tracks each assignment requirement with a required source reference and an explicit state. Readiness is tied to the SHA-256 fingerprint of the exact file that was validated, so editing the file afterward resets it. | `annalyseos/digital_twin.py` |
+| **Workspace Guardian** | Pre-submission checks that block an unchanged starter file, a missing file, the wrong file type, a corrupt Word/Excel/PowerPoint package, symlinks and oversize files. | `annalyseos/workspace_guardian.py` |
+
+What they don't claim: an empty error list only means "not blocked by these checks." They check structure, not whether the answers are right.
+
+The lab notebooks behind them are in `notebooks/build_kit/` (00 setup check through 07 public-repo release check). All eight run top to bottom; notebooks 01 and 02 import the real package, 03 to 06 are prototypes. Test plan and known gaps: `docs/TEST_PLAN.md`, `docs/GAP_CHECKLIST.md`.
+
 ## Architecture
 
 ```
@@ -90,7 +103,7 @@ message ─► Privacy Guard ──blocked──► warning (never reaches the m
 | Privacy Guard | "my password: hunter2" → blocked and logged, never sent to the model |
 | Limit test: letter count | "How many r's are in 'strawberry raspberry'?" → Llama 3.2 answered **4** (correct: **6**). Models read tokens, not letters, so exact tasks belong in code |
 | Limit test: fake book | Asked to summarize a novel that doesn't exist → Llama 3.2 said it wasn't aware of it and that it may not exist (no invented summary) |
-| Test suite | 21 tests passing (`pytest`) |
+| Test suite | 55 tests passing (`pytest`), including 2 regression tests for bugs I found and fixed |
 
 The Sentinel training file in `data/` uses **placeholder** rows for the suspicious class, same as the original research repo. Swap in a published research corpus for real detection results.
 
@@ -139,7 +152,7 @@ python -m annalyseos --cli                # terminal chat
 | AI safety and governance | Privacy Guard, least-privilege design, human-in-the-loop, audit log without message text, controls map |
 | Security | Defensive PowerShell triage with analyst personas; sensitive-data blocking |
 | Data | SQLite tables for checkpoints, wins and audit (SQL), wins-by-course chart (data visualization) |
-| Engineering habits | 21 automated tests in CI, offline mode, measured results instead of claims, documented limitations |
+| Engineering habits | 55 automated tests in CI, offline mode, measured results instead of claims, documented limitations |
 | Communication | Plain-language docs, honest status reporting, AI-assistance disclosure |
 
 **Credentials behind it:** Microsoft AZ-900 and AI-900, AWS Academy ML Foundations, IBM Machine Learning with Python (Coursera), SAS 9.4 Programming Fundamentals (A00-215), AI Cyber Defense Ops (Just Hacking Training). In progress: Google Cybersecurity Professional Certificate (WiCyS cohort), Cisco CCNA pathway, Microsoft AI engineer learning path.
