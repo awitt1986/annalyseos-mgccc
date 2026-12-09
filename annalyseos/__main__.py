@@ -1,4 +1,4 @@
-"""Command line: python -m annalyseos [--offline] [--model llama3.2:3b] [--share] [--cli]"""
+"""Command line: python -m annalyseos [--offline] [--model llama3.2:3b] [--guard builtin|nemo|auto] [--share] [--cli]"""
 import argparse
 
 from .engine import AUTO, AnnalyseOS
@@ -12,6 +12,8 @@ def main():
     p.add_argument("--db", default="annalyseos.db")
     p.add_argument("--share", action="store_true", help="public Gradio link")
     p.add_argument("--cli", action="store_true", help="terminal chat instead of web app")
+    p.add_argument("--guard", default="builtin", choices=["builtin", "nemo", "auto"],
+                   help="privacy guard backend: built-in checks, or the same checks as NVIDIA NeMo Guardrails rails")
     a = p.parse_args()
 
     if a.offline:
@@ -19,7 +21,7 @@ def main():
     else:
         from .llm import OllamaLLM
         llm = OllamaLLM(a.model)
-    os_ = AnnalyseOS(llm, a.db)
+    os_ = AnnalyseOS(llm, a.db, guard_backend=a.guard)
 
     if a.cli:
         history = []

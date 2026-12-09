@@ -1,0 +1,11 @@
+# NVIDIA NeMo Guardrails configuration for AnnalyseOS.
+# No model is needed for these rails: the input and output flows call the
+# AnnalyseOS guard as a custom action, so checks run locally and instantly.
+models: []
+rails:
+  input:
+    flows:
+      - annalyseos guard input
+  output:
+    flows:
+      - annalyseos guard output
