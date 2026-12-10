@@ -81,10 +81,43 @@ class OnlineRiskModel:
             self.seen[key] += 1
 
 
+class PersonalBaseline:
+    """Adaptive thresholds: learns each person's own normal on-time rate, so the
+    streak rule (R1) fires on a change from *their* normal instead of one fixed
+    number for everyone. Until it has enough history it uses the default rule.
+    Struggling is never treated as "normal": if a person's usual miss rate is above
+    the ceiling, every streak still alerts. Baselines only quiet alarms for people
+    who are doing fine and have a small, typical slip."""
+
+    def __init__(self, min_history=6, margin=0.25, ceiling=0.3):
+        self.outcomes: list[bool] = []          # True = missed
+        self.min_history = min_history
+        self.margin = margin
+        self.ceiling = ceiling
+
+    def add(self, missed: bool):
+        self.outcomes.append(missed)
+
+    def ready(self) -> bool:
+        return len(self.outcomes) >= self.min_history
+
+    def normal_miss_rate(self) -> float:
+        # smoothed so one early miss doesn't define a person
+        return (sum(self.outcomes) + 1) / (len(self.outcomes) + 2)
+
+    def is_drift(self, recent: list[bool]) -> bool:
+        if not self.ready() or not recent:
+            return True                          # cold start: fall back to default rule
+        if self.normal_miss_rate() >= self.ceiling:
+            return True                          # struggling is never "normal"
+        return sum(recent) / len(recent) >= self.normal_miss_rate() + self.margin
+
+
 class PatternDetector:
-    def __init__(self):
+    def __init__(self, baseline: PersonalBaseline | None = None):
         self.history: list[Event] = []
         self.fired: set[tuple] = set()
+        self.baseline = baseline
 
     def _once(self, key) -> bool:
         if key in self.fired:
@@ -100,7 +133,11 @@ class PatternDetector:
         # R1 missed streak in a course (2+ misses within 14 days)
         recent = [e for e in h if e.course == ev.course and e.missed
                   and (ev.due - e.due).days <= 14]
-        if ev.missed and len(recent) >= 2 and self._once(("R1", ev.course, ev.due.isocalendar()[1])):
+        # compare this person's last 3 items in the course with their own normal
+        window = [e.missed for e in h if e.course == ev.course and (ev.due - e.due).days <= 14][-3:]
+        drift = self.baseline.is_drift(window) if self.baseline else True
+        if ev.missed and len(recent) >= 2 and drift and \
+                self._once(("R1", ev.course, ev.due.isocalendar()[1])):
             at_stake = sum(u.points for u in upcoming if u.course == ev.course)
             out.append(Suggestion(today, "R1 Missed streak", ev.course,
                 f"{len(recent)} missed or late items in {ev.course} within 14 days. "
@@ -147,9 +184,10 @@ class PatternDetector:
 
 
 class AdaptiveLearningEngine:
-    def __init__(self, risk_threshold=0.6, lookahead_days=3):
-        self.model = OnlineRiskModel()
-        self.detector = PatternDetector()
+    def __init__(self, risk_threshold=0.6, lookahead_days=3, model: OnlineRiskModel | None = None,
+                 baseline: PersonalBaseline | None = None):
+        self.model = model or OnlineRiskModel()
+        self.detector = PatternDetector(baseline)
         self.risk_threshold = risk_threshold
         self.lookahead = lookahead_days
         self.predictions = []   # (item, predicted risk, actual missed, predicted_on)
@@ -181,6 +219,8 @@ class AdaptiveLearningEngine:
                 if ev.due + timedelta(days=1) == day:
                     upcoming = [u for u in events if u.due > ev.due]
                     new = self.detector.observe(ev, day, upcoming)
+                    if self.detector.baseline is not None:
+                        self.detector.baseline.add(ev.missed)
                     self.suggestions.extend(new)
                     self.model.update(ev)
                     self.log.append((day, ev.item, ev.outcome))
