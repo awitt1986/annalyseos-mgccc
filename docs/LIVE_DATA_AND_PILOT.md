@@ -66,3 +66,21 @@ Each person's data is kept separate. Tests confirm that a fresh connection, like
 **Stop rules:** pause right away if anyone feels judged or watched, or if any safety alert is missed. This is not a medical alert system and is never the only safety net.
 
 **Reporting:** results are shared only as totals. Nobody's records appear in the repo.
+
+## 5. Heavy week ahead (R7)
+
+The other rules react after something slips. R7 looks ahead. Every Saturday it reads the calendar feed for the coming week and warns before a heavy week starts. Its message includes:
+
+- the week's item count by course
+- a "start this weekend" list, with tests and projects first
+- the number of lecture videos that can fill short breaks
+
+A week counts as heavy if it has 20 or more items (a fixed line, so a heavy semester never becomes "normal"), or if it jumps to 1.5 times the person's usual week with at least 10 items.
+
+**Tested on a real fall semester calendar** (200 items across 5 courses):
+
+- R7 warned before 4 weeks: Sept 14 (26 items), Sept 21 (24), Sept 28 (23) and Oct 12 (25).
+- 20 of 26 tracked misses (77%) fell in a heavy week or the week right after one, even though those were only 6 of the 13 weeks.
+- A first version based only on the person's own average stopped warning once heavy weeks became the average. The fixed line keeps every one of those warnings.
+
+Code: `annalyseos/load_forecast.py`. Tests: `tests/test_load_forecast.py`.
