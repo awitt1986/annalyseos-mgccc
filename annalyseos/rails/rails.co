@@ -1,0 +1,19 @@
+# Input rail: screen the student's message before any model sees it.
+define flow annalyseos guard input
+  $category = execute annalyseos_guard_input(text=$user_message)
+  if $category
+    bot refuse guarded input
+    stop
+
+# Output rail: screen the model's reply before the student sees it.
+define flow annalyseos guard output
+  $category = execute annalyseos_guard_output(text=$bot_message)
+  if $category
+    bot refuse guarded output
+    stop
+
+define bot refuse guarded input
+  "Blocked by the AnnalyseOS input rail."
+
+define bot refuse guarded output
+  "Blocked by the AnnalyseOS output rail."
